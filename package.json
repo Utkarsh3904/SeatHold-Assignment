@@ -16,8 +16,8 @@
     "race": "node scripts/race.js",
     "audit:data": "node scripts/audit-data.js",
     "seed:reset": "node --env-file-if-exists=.env scripts/reset-demo.js",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --write --print-width 100 --trailing-comma es5 \"{backend,frontend/src,scripts,shared}/**/*.{js,jsx,css}\" frontend/index.html frontend/vite.config.js package.json README.md DECISIONS.md DATA_ISSUES.md",
+    "format:check": "prettier --check --print-width 100 --trailing-comma es5 \"{backend,frontend/src,scripts,shared}/**/*.{js,jsx,css}\" frontend/index.html frontend/vite.config.js package.json README.md DECISIONS.md DATA_ISSUES.md"
   },
   "dependencies": {
     "express": "^5.1.0",
