@@ -3,10 +3,14 @@ import { MongoClient } from "mongodb";
 import { SHOW_ID } from "../backend/src/booking.js";
 import { loadCatalog } from "../backend/src/catalog.js";
 
-const [database] = process.argv.slice(2);
-if (!/^seathold_demo(?:_[a-z0-9]+)*$/.test(database ?? "") || process.argv.length !== 3) {
+const args = process.argv.slice(2);
+const [database, confirmation] = args;
+const demoReset = args.length === 1 && /^seathold_demo(?:_[a-z0-9]+)*$/.test(database ?? "");
+const confirmedReset = args.length === 2 && database === "seathold" && confirmation === "--confirm";
+if (!demoReset && !confirmedReset) {
   console.error("Usage: npm run seed:reset -- seathold_demo");
-  console.error("Choose an explicit demo database name, such as seathold_demo or seathold_demo_2.");
+  console.error("   or: npm run seed:reset -- seathold --confirm");
+  console.error("Choose an explicit demo database name or pass --confirm to reset seathold.");
   process.exit(1);
 }
 
@@ -49,7 +53,7 @@ try {
       " legacy bookings."
   );
 } catch (error) {
-  console.error("Could not reset the demo show:", error.message);
+  console.error("Could not reset the show:", error.message);
   process.exitCode = 1;
 } finally {
   await client.close();

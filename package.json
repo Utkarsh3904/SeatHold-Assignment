@@ -6,10 +6,16 @@
   "engines": {
     "node": ">=22.12.0"
   },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.0.17"
+    }
+  },
   "scripts": {
     "dev": "vite --config frontend/vite.config.js",
     "server": "node --env-file-if-exists=.env backend/src/server.js",
     "build": "vite build --config frontend/vite.config.js",
+    "prestart": "npm run build",
     "start": "node --env-file-if-exists=.env backend/src/server.js",
     "test": "node --test backend/test/*.test.js",
     "test:integration": "node --env-file-if-exists=.env --test backend/test/api.integration.js",
@@ -22,6 +28,7 @@
   "dependencies": {
     "express": "^5.1.0",
     "mongodb": "^7.10.0",
+    "mongodb-memory-server": "^10.4.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

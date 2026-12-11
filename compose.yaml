@@ -1,0 +1,11 @@
+services:
+  seathold:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - seat_data:/app/.data
+
+volumes:
+  seat_data:
