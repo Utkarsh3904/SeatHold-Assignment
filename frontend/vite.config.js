@@ -1,3 +1,4 @@
+// Builds the React frontend and routes development API requests to Express.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 

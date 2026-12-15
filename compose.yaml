@@ -1,3 +1,4 @@
+# Runs SeatHold locally and keeps embedded MongoDB data in a volume.
 services:
   seathold:
     build: .

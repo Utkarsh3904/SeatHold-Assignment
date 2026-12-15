@@ -1,3 +1,4 @@
+// Starts the catalog, database, and HTTP server for SeatHold.
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { createBookingService } from "./booking.js";
@@ -25,6 +26,7 @@ try {
 
   console.log("SeatHold is listening on port " + server.address().port);
   console.log("Open http://127.0.0.1:" + server.address().port);
+  // Stops accepting requests and closes the database connection.
   function shutdown() {
     server.close(async () => {
       await connection.close();

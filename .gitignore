@@ -1,3 +1,4 @@
+# Keeps dependencies, build output, local credentials, data, and logs out of Git.
 node_modules/
 frontend/dist/
 .env

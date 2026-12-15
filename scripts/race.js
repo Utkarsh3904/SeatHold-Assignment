@@ -1,3 +1,4 @@
+// Tests concurrent hold requests and releases the single winning hold.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
@@ -8,6 +9,7 @@ const count = Number(process.argv[4] || 50);
 try {
   assert.ok(Number.isInteger(count) && count >= 2 && count <= 100, "Use 2 to 100 requests.");
   const prefix = "race-" + randomUUID();
+  // Send the same seat request as several independent users.
   const jobs = Array.from({ length: count }, (_, index) => {
     const headers = { "X-User-Id": prefix + "-" + index, "Content-Type": "application/json" };
     return fetch(new URL("/holds", base), {
@@ -28,6 +30,7 @@ try {
   console.log(
     seatIds.join("+") + " → " + winners.length + " hold(s), " + conflicts.length + " conflict(s)."
   );
+  // Release the hold so the race leaves the seats available.
   for (const result of winners) {
     const response = await fetch(new URL("/holds/" + result.body.holdId, base), {
       method: "DELETE",

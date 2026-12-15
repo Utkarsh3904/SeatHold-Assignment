@@ -1,3 +1,4 @@
+// Tests the real Express API against MongoDB using temporary test collections.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -31,23 +32,28 @@ let collection;
 let listeners = [];
 let baseUrl;
 
+// Connects to MongoDB before running the suite.
 before(async () => {
   await client.connect();
   connected = true;
 });
+// Starts each test with a fresh show collection and API.
 beforeEach(async () => {
   collection = database.collection("show_" + randomUUID().replaceAll("-", ""));
   baseUrl = await startApi();
 });
+// Closes the HTTP listeners opened by the test.
 afterEach(async () => {
   await Promise.all(listeners.map(stopApi));
   listeners = [];
 });
+// Drops the temporary test database and closes its client.
 after(async () => {
   if (connected) await database.dropDatabase();
   await client.close();
 });
 
+// Starts an isolated API on an available loopback port.
 async function startApi(seats = catalog) {
   const booking = createBookingService(collection, seats);
   await booking.initialize();
@@ -57,12 +63,14 @@ async function startApi(seats = catalog) {
   return "http://127.0.0.1:" + server.address().port;
 }
 
+// Closes the test API and waits for its listener to stop.
 async function stopApi(server) {
   if (!server.listening) return;
   server.close();
   await once(server, "close");
 }
 
+// Sends a request as a chosen test user and parses the response.
 async function api(path, { user = "owner", method = "GET", body, origin = baseUrl } = {}) {
   const headers = {};
   if (user) headers["X-User-Id"] = user;
@@ -79,14 +87,17 @@ async function api(path, { user = "owner", method = "GET", body, origin = baseUr
   };
 }
 
+// Requests a hold through the public API.
 function hold(seatIds, user, origin) {
   return api("/holds", { method: "POST", body: { seatIds }, user, origin });
 }
 
+// Confirms an existing hold through the API.
 function confirm(holdId, user) {
   return api("/holds/" + holdId + "/confirm", { method: "POST", user });
 }
 
+// Cancels a hold through the API.
 function cancel(holdId, user) {
   return api("/holds/" + holdId, { method: "DELETE", user });
 }

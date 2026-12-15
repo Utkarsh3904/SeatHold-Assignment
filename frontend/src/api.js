@@ -1,5 +1,7 @@
+// Handles browser identity, API requests, and server-based hold deadlines.
 const storageKey = "seathold.userId";
 
+// Gets or creates the anonymous ID stored by this browser.
 function getUserId() {
   const existing = localStorage.getItem(storageKey);
   if (existing) return existing;
@@ -9,6 +11,7 @@ function getUserId() {
   return userId;
 }
 
+// Distinguishes HTTP errors from connection failures.
 export class RequestError extends Error {
   constructor(message, status) {
     super(message);
@@ -16,6 +19,7 @@ export class RequestError extends Error {
   }
 }
 
+// Sends a timed API request and reads the response and server clock.
 export async function request(path, { method = "GET", body } = {}) {
   const start = performance.now();
   let response;

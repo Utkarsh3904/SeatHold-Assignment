@@ -1,3 +1,4 @@
+// Checks for newly isolated seats using the same rule in the UI and API.
 import { ROWS, SEATS_PER_ROW } from "./seating.js";
 
 const layout = ROWS.map((row) =>
@@ -11,6 +12,7 @@ export function findNewLonelySeats(availableIds, takenIds, requestedIds) {
   const requested = new Set(requestedIds);
   const after = new Set([...before, ...requested]);
 
+  // Checks whether both neighbors are occupied or outside the row.
   function isAlone(taken, row, index) {
     return (
       (index === 0 || taken.has(row[index - 1])) &&

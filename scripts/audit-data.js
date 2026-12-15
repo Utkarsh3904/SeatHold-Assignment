@@ -1,3 +1,4 @@
+// Checks the seat seed and prints how its records were handled.
 import { loadCatalog } from "../backend/src/catalog.js";
 
 const { seats, issues } = await loadCatalog(process.argv[2]);

@@ -1,3 +1,4 @@
+// Checks the lonely-seat rule and catalog cleanup without a database.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findNewLonelySeats } from "../../shared/lonely-seats.js";

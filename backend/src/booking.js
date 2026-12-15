@@ -1,3 +1,4 @@
+// Stores holds and bookings together in the MongoDB document for one show.
 import { findNewLonelySeats } from "../../shared/lonely-seats.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { HOLD_MS, MAX_SEATS } from "../../shared/seating.js";
@@ -5,6 +6,7 @@ import { createHoldId, isForeignHoldId } from "./hold-id.js";
 
 export const SHOW_ID = "main-show";
 
+// Carries the HTTP status for a booking rule failure.
 export class BookingError extends Error {
   constructor(status, message) {
     super(message);
@@ -12,10 +14,12 @@ export class BookingError extends Error {
   }
 }
 
+// Indexes occupied seats by ID for quick lookup.
 function occupiedSeats(holds) {
   return new Map(holds.flatMap((hold) => hold.seatIds.map((id) => [id, hold])));
 }
 
+// Builds booking operations from the seat catalog and show collection.
 export function createBookingService(collection, catalog) {
   const seatsById = new Map(catalog.map((seat) => [seat.id, seat]));
   const canSell = new Set(catalog.filter((seat) => !seat.initialState).map((seat) => seat.id));
@@ -24,6 +28,7 @@ export function createBookingService(collection, catalog) {
     .filter((seat) => seat.initialState === "booked")
     .map((seat) => seat.id);
 
+  // Keeps confirmed bookings and valid holds that have yet to expire.
   function activeHolds(show) {
     return show.holds.filter(
       (hold) =>
@@ -32,6 +37,7 @@ export function createBookingService(collection, catalog) {
     );
   }
 
+  // Reads the show and MongoDB's current time in one query.
   async function readShow() {
     const show = await collection
       .aggregate([{ $match: { _id: SHOW_ID } }, { $set: { serverNow: "$$NOW" } }])
@@ -40,6 +46,7 @@ export function createBookingService(collection, catalog) {
     return show;
   }
 
+  // Applies a change only if the show version and hold deadlines still match.
   async function mutate(change) {
     // A retry rechecks ownership, availability and the lonely-seat rule from scratch.
     while (true) {
@@ -69,6 +76,7 @@ export function createBookingService(collection, catalog) {
   }
 
   return {
+    // Creates the show document and fills in missing fields on older documents.
     async initialize() {
       try {
         await collection.updateOne(
@@ -103,6 +111,7 @@ export function createBookingService(collection, catalog) {
       }
     },
 
+    // Combines the catalog with live bookings and caller-specific hold details.
     async getSeats(userId) {
       const show = await readShow();
       const occupied = occupiedSeats(activeHolds(show));
@@ -123,6 +132,7 @@ export function createBookingService(collection, catalog) {
       return { seats, serverNow: show.serverNow };
     },
 
+    // Validates the request and reserves all requested seats together.
     async createHold(userId, seatIds) {
       if (!Array.isArray(seatIds) || seatIds.length < 1 || seatIds.length > MAX_SEATS) {
         throw new BookingError(400, "Select between 1 and " + MAX_SEATS + " seats.");
@@ -183,6 +193,7 @@ export function createBookingService(collection, catalog) {
               ],
             ],
           },
+          // Returns the deadline written by MongoDB.
           result: (serverNow, savedHolds) => ({
             holdId: id,
             expiresAt: savedHolds.find((hold) => hold.id === id).expiresAt,
@@ -192,6 +203,7 @@ export function createBookingService(collection, catalog) {
       });
     },
 
+    // Books an owned hold and returns the same booking on retries.
     async confirmHold(userId, holdId) {
       return mutate((holds) => {
         const hold = holds.find((candidate) => candidate.id === holdId);
@@ -199,6 +211,7 @@ export function createBookingService(collection, catalog) {
         if (hold.userId !== userId)
           throw new BookingError(403, "This hold belongs to another user.");
 
+        // Builds the response from either the new booking or an earlier confirmation.
         const result = (_serverNow, savedHolds) => {
           const booking = savedHolds
             ? savedHolds.find((candidate) => candidate.id === holdId)
@@ -220,6 +233,7 @@ export function createBookingService(collection, catalog) {
       });
     },
 
+    // Releases an owned, unconfirmed hold and allows repeat cancellations.
     async cancelHold(userId, holdId) {
       return mutate((holds, show) => {
         const hold = holds.find((candidate) => candidate.id === holdId);

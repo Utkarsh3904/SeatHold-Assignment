@@ -1,9 +1,11 @@
+// Keeps the React seat map, selection, and active hold in sync with the API.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_SEATS, POLL_INTERVAL_MS } from "../../shared/seating.js";
 import { holdDeadline, request } from "./api.js";
 
 const expiredMessage = "Your time ran out. The seats are free again.";
 
+// Exposes booking state and actions to the UI.
 export function useBooking() {
   const [seats, setSeats] = useState(null);
   const [selected, setSelected] = useState([]);
@@ -17,12 +19,14 @@ export function useBooking() {
   const refreshId = useRef(0);
   const refreshing = useRef(null);
 
+  // Updates the active hold, its reference, and the countdown together.
   const updateHold = useCallback((next) => {
     currentHold.current = next;
     setHold(next);
     setRemaining(next ? Math.max(0, next.deadline - performance.now()) : 0);
   }, []);
 
+  // Polls seat availability and restores any hold owned by this browser.
   const refresh = useCallback(async () => {
     if (inFlight.current || refreshing.current === refreshId.current) return;
     const id = ++refreshId.current;
@@ -56,6 +60,7 @@ export function useBooking() {
   }, [updateHold]);
 
   useEffect(() => {
+    // Load seats on mount and start polling for changes.
     refresh();
     const interval = setInterval(refresh, POLL_INTERVAL_MS);
     return () => {
@@ -66,6 +71,7 @@ export function useBooking() {
 
   useEffect(() => {
     if (!hold) return;
+    // Updates the countdown and requests fresh seats at expiry.
     function tick() {
       const left = hold.deadline - performance.now();
       setRemaining(Math.max(0, left));
@@ -79,6 +85,7 @@ export function useBooking() {
     return () => clearInterval(interval);
   }, [hold, refresh]);
 
+  // Toggles a seat while enforcing the selection limit.
   function toggleSeat(id) {
     setNotice("");
     setSelected((previous) => {
@@ -87,6 +94,7 @@ export function useBooking() {
     });
   }
 
+  // Runs one booking action at a time and refreshes after it finishes.
   async function perform(action, body) {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -118,6 +126,7 @@ export function useBooking() {
     }
   }
 
+  // Sends the selection and starts the server-based countdown.
   function createHold() {
     return perform(
       async (seatIds) => {
@@ -134,6 +143,7 @@ export function useBooking() {
     );
   }
 
+  // Confirms the active hold and retries once after a connection error.
   function confirmHold() {
     if (!hold) return;
     return perform(async () => {
@@ -149,6 +159,7 @@ export function useBooking() {
     });
   }
 
+  // Releases the active hold and clears it from the UI.
   function cancelHold() {
     if (!hold) return;
     return perform(async () => {

@@ -89,6 +89,9 @@ New hold IDs are opaque and signed with a key stored in MongoDB. Cancellation ca
 - `backend/src/booking.js` applies the booking rules and commits changes in MongoDB. See [DECISIONS.md](DECISIONS.md).
 - `shared/seating.js` holds the shared seating and timing settings. `shared/lonely-seats.js` implements the lonely-seat rule for both the API and UI.
 - `frontend/src/` contains the React map, controls, polling, and countdown.
+- `seats.json` is the supplied seat export that the catalog validates.
+- `package.json` defines dependencies and npm commands. `package-lock.json` pins the resolved dependency versions.
+- `frontend/public/cinema-glasses.png` is the SeatHold logo and browser tab icon.
 - `backend/test/` contains the automated checks. `scripts/` contains the race, seed audit, and reset commands. See the AI usage disclosure for how AI was used.
 
 For a two-browser demo on a fresh database, hold C3 in one browser and watch it update in the other. Confirm the hold and show the booking remains after restarting the API. To demonstrate the lonely-seat warning, select D3 and D5 on a fresh row D. This leaves D4 alone. A small live-change exercise is to edit the hold duration in `shared/seating.js` and rerun the integration suite.

@@ -1,13 +1,16 @@
+// Reads the supplied seat export and reports catalog repairs or invalid records.
 import { readFile } from "node:fs/promises";
 import { SEATS_PER_ROW, ROWS } from "../../shared/seating.js";
 
 export const defaultSeatsFile = new URL("../../seats.json", import.meta.url);
 const validId = /^[A-D][1-8]$/;
 
+// Trims and uppercases seat labels for consistent matching.
 function normalize(value) {
   return typeof value === "string" ? value.trim().toUpperCase() : value;
 }
 
+// Reads a positive price from a number or rupee string.
 function positivePrice(value) {
   const text = typeof value === "string" ? value.trim() : null;
   const number =
@@ -17,10 +20,12 @@ function positivePrice(value) {
   return Number.isFinite(number) && number > 0 ? number : undefined;
 }
 
+// Converts a numeric seat label from text to a number.
 function seatNumber(value) {
   return typeof value === "string" && /^\d+$/.test(value.trim()) ? Number(value) : value;
 }
 
+// Flattens the legacy row export and supplies row prices for repairs.
 function* legacyRecords(rows, issues) {
   for (const [index, group] of rows.entries()) {
     const row = normalize(group?.row);
@@ -62,6 +67,7 @@ function* legacyRecords(rows, issues) {
   }
 }
 
+// Validates seats, merges duplicates, and preserves historical sales.
 export function cleanCatalog(input, now = Date.now()) {
   const seats = new Map();
   const issues = [];
@@ -183,6 +189,7 @@ export function cleanCatalog(input, now = Date.now()) {
   };
 }
 
+// Loads the JSON seed and reports errors without inventing seats.
 export async function loadCatalog(file = process.env.SEATS_FILE || defaultSeatsFile) {
   let records;
   try {

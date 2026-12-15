@@ -1,3 +1,4 @@
+# Keeps local credentials, database files, and build artifacts out of the Docker build context.
 **/.env*
 .data
 .git

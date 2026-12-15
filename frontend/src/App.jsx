@@ -1,3 +1,4 @@
+// Renders the seat map, selection summary, and booking controls.
 import { findNewLonelySeats } from "../../shared/lonely-seats.js";
 import { useEffect, useRef, useState } from "react";
 import { ROWS, SEATS_PER_ROW, MAX_SEATS } from "../../shared/seating.js";
@@ -20,6 +21,7 @@ const directions = new Map([
   ["ArrowDown", [1, 0]],
 ]);
 
+// Displays each seat and manages keyboard focus within the grid.
 function SeatGrid({ seats, selected, hold, pending, toggleSeat }) {
   const seatButtons = useRef(new Map());
   const [focusedSeat, setFocusedSeat] = useState(null);
@@ -35,6 +37,7 @@ function SeatGrid({ seats, selected, hold, pending, toggleSeat }) {
   }
   const tabSeat = enabledSeats.has(focusedSeat) ? focusedSeat : enabledSeats.values().next().value;
 
+  // Moves with the arrow keys and skips seats that cannot be focused.
   function moveFocus(event, row, number) {
     const direction = directions.get(event.key);
     if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -129,11 +132,13 @@ function SeatGrid({ seats, selected, hold, pending, toggleSeat }) {
   );
 }
 
+// Formats the time remaining as minutes and seconds.
 function formatTime(milliseconds) {
   const seconds = Math.ceil(milliseconds / 1000);
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
+// Connects booking state to the map, messages, and action buttons.
 export function App() {
   const booking = useBooking();
   const { seats, selected, hold, remaining, pending, offline, notice } = booking;
@@ -157,6 +162,7 @@ export function App() {
       : "";
   const chosen = hold?.seatIds || [...selected].sort();
 
+  // Moves keyboard focus to Confirm after a hold succeeds.
   useEffect(() => {
     if (!pending && focusAfterHold.current) {
       focusAfterHold.current = false;
@@ -164,6 +170,7 @@ export function App() {
     }
   }, [hold, pending]);
 
+  // Starts the hold and records whether to move keyboard focus afterward.
   function handleHold(event) {
     focusAfterHold.current = event.detail === 0;
     booking.createHold();
